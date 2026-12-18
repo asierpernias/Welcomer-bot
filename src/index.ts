@@ -1,4 +1,5 @@
-import { App, KnownBlock } from "@slack/bolt";
+import { App } from "@slack/bolt";
+import type {KnownBlock} from "@slack/bolt"
 import { config } from "dotenv";
 
 
@@ -9,7 +10,7 @@ const welcome_button: KnownBlock[] = [{
 			"type": "button",
 			"text": {
 				"type": "plain_text",
-				"text": "Join :Yay:",
+				"text": "Join my army :Yay:",
 				"emoji": true
 			},
 			"value": "click_me_123",
@@ -31,6 +32,8 @@ const app = new App({
             app.logger.info("It has reached the event")
             await say({
                 text: `Hey <@${event.user}>!!! Welcome to my little world I hope you enjoy your stay here :3`,
+            });
+            await say({
                 blocks: welcome_button
             });
         }
@@ -50,6 +53,13 @@ const app = new App({
                     usergroup: groupId,
                     users: [...users, body.user.id].join("")
                 });
+                if (body.channel?.id){
+                    await client.chat.postEphemeral({
+                        channel: body.channel?.id,
+                        user: body.user.id,
+                        text: "Ready, you joined The Legion"
+                    })
+                }
             }
 
         }
@@ -57,6 +67,10 @@ const app = new App({
             app.logger.error("Could not ad user to the group", error)
         }
         
+    })
+
+    app.message("Wake up, Samurai", async({message, say}) => {
+        say(`We have a city to burn!`)
     })
     await app.start(process.env.PORT || 3000);
     app.logger.info("The bot is running")
