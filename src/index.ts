@@ -51,7 +51,7 @@ const app = new App({
             if (!users.includes(body.user.id)) {
                 await client.usergroups.users.update({
                     usergroup: groupId,
-                    users: [...users, body.user.id].join("")
+                    users: [...users, body.user.id].join(",")
                 });
                 if (body.channel?.id){
                     await client.chat.postEphemeral({
